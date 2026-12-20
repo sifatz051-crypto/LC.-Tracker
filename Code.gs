@@ -18,6 +18,7 @@ function doPost(e) {
     const ss = SpreadsheetApp.openById(SHEET_ID);
     const sheet = ss.getSheets()[0];
 
+    // --- TAB 1: Main LC Data ---
     if (sheet.getLastRow() === 0) {
       sheet.appendRow([
         "ID", "Category", "LC Number", "LC Issue Date", "PI Number", "PI Date",
@@ -58,6 +59,61 @@ function doPost(e) {
       payload.costingData ? payload.costingData.totalLandedCost : 0,
       JSON.stringify(payload.items || [])
     ]);
+
+    // --- TAB 2: LC_Items_Costing (LC-wise items, COST/MT, UNIT PRICE) ---
+    let itemsSheet = ss.getSheetByName("LC_Items_Costing");
+    if (!itemsSheet) {
+      itemsSheet = ss.insertSheet("LC_Items_Costing");
+      itemsSheet.appendRow([
+        "LC Number", "Category", "Customer Name", "Brand", "Item Name",
+        "GSM", "Size (Inch)", "QTY.MT", "COST/MT (BDT)", "UNIT PRICE (BDT)"
+      ]);
+    }
+    const itemsList = Array.isArray(payload.items) ? payload.items : [];
+    const landedPerMT = (payload.costingData && payload.costingData.landedPerMT) ? payload.costingData.landedPerMT : 0;
+    itemsList.forEach(function(it) {
+      const gsmMatch = String(it.itemName || "").match(/\b(\d{2,3})\b/);
+      const gsm = it.gsm || (gsmMatch ? gsmMatch[1] : "");
+      itemsSheet.appendRow([
+        payload.lcNumber || "",
+        payload.category || "",
+        payload.customerName || "",
+        payload.brand || "",
+        it.itemName || "",
+        gsm,
+        it.size || "",
+        it.mt || 0,
+        it.costPerMt || landedPerMT || 0,
+        it.unitPrice || 0
+      ]);
+    });
+
+    // --- TAB 3: AIT_Data (AIT data + Chart) ---
+    let aitSheet = ss.getSheetByName("AIT_Data");
+    if (!aitSheet) {
+      aitSheet = ss.insertSheet("AIT_Data");
+      aitSheet.appendRow(["Date (BE/LC)", "LC Number", "BE No", "Bank", "Party", "AIT Amount (BDT)"]);
+    }
+    aitSheet.appendRow([
+      payload.beDate || payload.lcIssueDate || "",
+      payload.lcNumber || "",
+      payload.beNo || "",
+      payload.bank || "",
+      payload.customerName || "",
+      parseFloat(payload.aitAmount) || 0
+    ]);
+
+    // Ensure AIT Chart exists / updates on AIT_Data tab
+    if (aitSheet.getCharts().length === 0 && aitSheet.getLastRow() >= 2) {
+      const chart = aitSheet.newChart()
+        .setChartType(Charts.ChartType.COLUMN)
+        .addRange(aitSheet.getRange("B1:B100"))
+        .addRange(aitSheet.getRange("F1:F100"))
+        .setOption("title", "AIT Amount by LC Number (BDT)")
+        .setPosition(2, 8, 0, 0)
+        .build();
+      aitSheet.insertChart(chart);
+    }
 
     return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
       .setMimeType(ContentService.MimeType.JSON);
