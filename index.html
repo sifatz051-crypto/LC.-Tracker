@@ -3818,7 +3818,22 @@
                   </button>
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Google Spreadsheet URL</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-semibold text-slate-700">AppSheet Database URL</label>
+                    <a href={state.appSheetDbUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline font-semibold">Open ↗</a>
+                  </div>
+                  <input
+                    type="text"
+                    value={state.appSheetDbUrl || "https://www.appsheet.com/dbs/database/IcafEjLLnt49YtRXy03qzd/table/EecaeD4BBB4LInz7FtUSL5"}
+                    onChange={(e) => setState((prev) => ({ ...prev, appSheetDbUrl: e.target.value }))}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-semibold text-slate-700">Google Spreadsheet URL</label>
+                    <a href={state.sheetUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline font-semibold">Open ↗</a>
+                  </div>
                   <input
                     type="text"
                     value={state.sheetUrl}
@@ -3827,7 +3842,10 @@
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Google Drive PDF Folder URL</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-semibold text-slate-700">Google Drive PDF Folder URL</label>
+                    <a href={state.driveFolderUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline font-semibold">Open ↗</a>
+                  </div>
                   <input
                     type="text"
                     value={state.driveFolderUrl}
