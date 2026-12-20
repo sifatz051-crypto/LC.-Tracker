@@ -1462,7 +1462,15 @@
 
             {/* 2. INPUT MODULE */}
             {state.activeTab === "Input" && (
-              <form onSubmit={handleSaveInputLC} className="space-y-4">
+              <form
+                onSubmit={handleSaveInputLC}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
+                    e.preventDefault();
+                  }
+                }}
+                className="space-y-4"
+              >
                 <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-bold text-slate-900">
